@@ -29,6 +29,31 @@ type McpContent = { type: string; text?: string; data?: string; mimeType?: strin
 
 const storeKey = (root: string) => `project:${root}`
 
+// Le projet = le repo git principal, pas le dossier de la session : tous les
+// worktrees et tous les fils d'un même repo partagent le même workspace Linear.
+// Hors d'un repo git, c'est le dossier de la session.
+const rootCache = new Map<string, string>()
+
+async function projectRoot($: Dollar): Promise<string> {
+  const sessionRoot = await $.session.root()
+  const cached = rootCache.get(sessionRoot)
+  if (cached) return cached
+  let root = sessionRoot
+  try {
+    const r = await $.process.run(
+      ['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+      { cwd: sessionRoot, timeoutMs: 10_000 },
+    )
+    const common = r.exitCode === 0 ? r.stdout.trim() : ''
+    if (common.endsWith('/.git')) root = common.slice(0, -'/.git'.length)
+  } catch {
+    // pas de git : on garde le dossier de la session
+  }
+  rootCache.set(sessionRoot, root)
+
+  return root
+}
+
 // ---------- Trousseau macOS ----------
 
 const security = ($: Dollar, args: string[]) =>
@@ -176,7 +201,7 @@ async function registerTools($: Dollar, key: string, link: Link | undefined): Pr
 // Charge les outils du projet ouvert, s'il est relié. Ne lève jamais.
 async function loadProject($: Dollar): Promise<string | undefined> {
   try {
-    const root = await $.session.root()
+    const root = await projectRoot($)
     activeRoot = root
     await migrateV1($, root)
     const key = await readKey($, root)
@@ -280,7 +305,7 @@ export const register: Register = on => {
   on('tool.run', { tool: new RegExp(`^mcp__${PLUGIN}__`) }, async ($, e) => {
     const { tool, tool_use_id: _id, agentId: _agent, requestMeta: _meta, ...args } = e as Record<string, unknown>
     const name = String(tool).slice(`mcp__${PLUGIN}__`.length)
-    const root = activeRoot ?? (await $.session.root())
+    const root = activeRoot ?? (await projectRoot($))
     const key = await readKey($, root)
     if (!key) return { deny: 'Aucun workspace Linear relié à ce projet. Lance /linear-connect.' } as ToolCallResult
     try {
@@ -297,7 +322,7 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'linear-connect' }, async $ => {
-    const root = await $.session.root()
+    const root = await projectRoot($)
 
     let key: string | undefined
     try {
@@ -342,7 +367,7 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'linear-status' }, async $ => {
-    const root = await $.session.root()
+    const root = await projectRoot($)
     const link = (await $.store.get(storeKey(root))) as Link | undefined
     const hasKey = Boolean(await readKey($, root))
 
@@ -363,7 +388,7 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'linear-disconnect' }, async $ => {
-    const root = await $.session.root()
+    const root = await projectRoot($)
     const had = Boolean(await readKey($, root))
     await deleteKey($, root)
     await claudeCli($, root, ['mcp', 'remove', '--scope', 'local', PLUGIN]).catch(() => undefined)
@@ -381,7 +406,7 @@ export const register: Register = on => {
   // Rappelle au modèle quel workspace utiliser dans ce projet.
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
-    const root = await $.session.root().catch(() => undefined)
+    const root = await projectRoot($).catch(() => undefined)
     const link = root ? ((await $.store.get(storeKey(root))) as Link | undefined) : undefined
     if (!link) return composed
 

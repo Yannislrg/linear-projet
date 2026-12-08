@@ -20,7 +20,7 @@ Voici ce qui se passe quand tu lances `/linear-connect` :
 
 1. Une fenêtre macOS te demande la clé API du workspace, en saisie masquée.
 2. Le plugin vérifie la clé auprès de Linear et récupère le nom du workspace.
-3. Il range la clé dans le **trousseau macOS**, rattachée **uniquement à ce dossier**.
+3. Il range la clé dans le **trousseau macOS**, rattachée **uniquement à ce projet** : le repo git principal, donc tous ses worktrees et tous les fils qui y travaillent partagent le même workspace (hors git, le dossier de la session).
 4. Il se connecte au serveur MCP officiel de Linear (`https://mcp.linear.app/mcp`) et ajoute ses outils (`mcp__linear-projet__*`) à la session en cours.
 
 Ensuite, à chaque session ouverte dans ce projet, le plugin charge les outils du bon workspace et indique à Claude de les utiliser pour tout ce qui concerne Linear.
@@ -53,7 +53,7 @@ Recommence l'étape 2 dans chaque projet, avec la clé de son workspace.
 ## Sécurité
 
 - La clé est saisie dans une fenêtre native. Elle ne passe **jamais par le chat** et le modèle ne la voit pas.
-- Elle est rangée dans le **trousseau macOS** (service `claude-linear-projet`, un compte par dossier), **jamais dans le repo du projet** ni dans un fichier de config.
+- Elle est rangée dans le **trousseau macOS** (service `claude-linear-projet`, un compte par projet), **jamais dans le repo du projet** ni dans un fichier de config.
 - `/linear-disconnect` la supprime du trousseau.
 - Le plugin n'appelle que Linear : `api.linear.app` pour vérifier la clé, `mcp.linear.app` pour les outils.
 

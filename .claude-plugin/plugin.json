@@ -1,6 +1,6 @@
 {
   "name": "linear-projet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Relie chaque projet à son propre workspace Linear, à chaud, sans nouvelle session (/linear-connect, /linear-status, /linear-disconnect)",
   "network": {
     "hosts": [
