@@ -1,7 +1,7 @@
 {
   "name": "linear-projet",
-  "version": "0.3.0",
-  "description": "Relie chaque projet à son propre workspace Linear, à chaud, sans nouvelle session (/linear-connect, /linear-status, /linear-disconnect)",
+  "version": "0.4.0",
+  "description": "Relie chaque projet à son propre workspace Linear, en local (trousseau macOS) comme dans le cloud (variable LINEAR_API_KEY)",
   "network": {
     "hosts": [
       "api.linear.app",

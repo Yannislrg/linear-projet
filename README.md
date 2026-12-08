@@ -50,6 +50,24 @@ claude plugin install linear-projet --marketplace Yannislrg/linear-projet
 
 Recommence l'étape 2 dans chaque projet, avec la clé de son workspace.
 
+## Dans un projet de l'app Claude (conteneur cloud)
+
+Les fils d'un projet de l'app Claude tournent dans un conteneur Linux : pas de fenêtre macOS ni de trousseau. La clé y arrive par une variable d'environnement.
+
+1. **Dans le repo du projet**, déclare le plugin dans `.claude/settings.json`, puis committe et pousse :
+
+```json
+{
+  "enabledPlugins": { "linear-projet@linear-projet": true },
+  "extraKnownMarketplaces": {
+    "linear-projet": { "source": { "source": "github", "repo": "Yannislrg/linear-projet" } }
+  }
+}
+```
+
+2. **Dans l'app** : Paramètres du projet → Environnement → crée un environnement cloud **dédié au projet** (pour ne pas partager la clé avec les autres) → Variables d'environnement → `LINEAR_API_KEY` = la clé du workspace. Dans Accès réseau, autorise `mcp.linear.app`.
+3. **Ouvre un nouveau fil** : les outils `mcp__plugin_linear-projet_linear__*` sont là, et la skill `linear-projet` indique à Claude de les utiliser à la place du connecteur Linear global.
+
 ## Sécurité
 
 - La clé est saisie dans une fenêtre native. Elle ne passe **jamais par le chat** et le modèle ne la voit pas.
@@ -70,6 +88,8 @@ Recommence l'étape 2 dans chaque projet, avec la clé de son workspace.
 .claude-plugin/
   plugin.json        manifeste du plugin
   marketplace.json   permet l'installation depuis ce repo
+.mcp.json            serveur MCP Linear (cloud : clé dans LINEAR_API_KEY)
+skills/linear-projet/SKILL.md   dit à Claude quel Linear utiliser
 hooks/
   hooks.json         déclare le module de code
   register.ts        les commandes, le client MCP Linear et le rappel au modèle
