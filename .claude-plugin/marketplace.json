@@ -1,0 +1,5 @@
+{
+  "name": "linear-projet",
+  "owner": { "name": "Yannislrg" },
+  "plugins": [{ "name": "linear-projet", "source": "./" }]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "linear-projet",
+  "version": "0.1.0",
+  "description": "Relie chaque projet à son propre workspace Linear (/linear-connect, /linear-status, /linear-disconnect)",
+  "network": { "hosts": ["api.linear.app"] }
+}
